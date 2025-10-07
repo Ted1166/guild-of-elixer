@@ -1,11 +1,11 @@
 use starknet::ContractAddress;
 use dojo::world::{IWorldDispatcher, IWorldDispatcherTrait};
-use potion_masters_guild::models::market::{
+use guild_of_elixer::models::market::{
     MarketListing, MarketListingTrait, MarketTransaction, MarketTransactionTrait, PlayerMarketStats, PlayerMarketStatsTrait
 };
-use potion_masters_guild::models::potion::{Potion, PotionTrait};
-use potion_masters_guild::models::player::{Player, PlayerTrait};
-use potion_masters_guild::models::game_state::{IDCounter, IDCounterTrait};
+use guild_of_elixer::models::potion::{Potion, PotionTrait};
+use guild_of_elixer::models::player::{Player, PlayerTrait};
+use guild_of_elixer::models::game_state::{IDCounter, IDCounterTrait};
 
 #[dojo::interface]
 trait IMarketSystem {

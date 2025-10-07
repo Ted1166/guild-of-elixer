@@ -1,7 +1,7 @@
 use starknet::ContractAddress;
 use dojo::world::{IWorldDispatcher, IWorldDispatcherTrait};
-use potion_masters_guild::models::laboratory::{Laboratory, LaboratoryTrait, LabEquipment};
-use potion_masters_guild::models::player::{Player, PlayerTrait};
+use guild_of_elixer::models::laboratory::{Laboratory, LaboratoryTrait, LabEquipment};
+use guild_of_elixer::models::player::{Player, PlayerTrait};
 
 #[dojo::interface]
 trait ILaboratorySystem {
@@ -49,7 +49,6 @@ mod laboratory_system {
             assert(equipment.can_install(lab.lab_level), 'Lab level too low');
             assert(player.spend_gold(equipment.cost), 'Insufficient gold');
             
-            // Apply equipment bonuses based on type
             match equipment.equipment_type {
                 potion_masters_guild::models::laboratory::EquipmentType::SafetyGear => {
                     lab.install_safety_equipment();

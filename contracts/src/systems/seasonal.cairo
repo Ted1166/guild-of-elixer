@@ -1,8 +1,8 @@
 use starknet::ContractAddress;
 use dojo::world::{IWorldDispatcher, IWorldDispatcherTrait};
-use potion_masters_guild::models::game_state::{GameState, GameStateTrait, Season};
-use potion_masters_guild::models::ingredient::{Ingredient, IngredientMarket};
-use potion_masters_guild::models::customer_order::{CustomerOrder, CustomerType, OrderPriority};
+use guild_of_elixer::models::game_state::{GameState, GameStateTrait, Season};
+use guild_of_elixer::models::ingredient::{Ingredient, IngredientMarket};
+use guild_of_elixer::models::customer_order::{CustomerOrder, CustomerType, OrderPriority};
 
 #[dojo::interface]
 trait ISeasonalSystem {
@@ -13,7 +13,9 @@ trait ISeasonalSystem {
 
 #[dojo::contract]
 mod seasonal_system {
-    use super::{ISeasonalSystem, GameState, GameStateTrait, Season};
+    use super::IWorldDispatcher;
+use dojo::world::world::ContractState;
+use super::{ISeasonalSystem, GameState, GameStateTrait, Season};
     use super::{Ingredient, IngredientMarket, CustomerOrder, CustomerType, OrderPriority};
     use starknet::get_block_timestamp;
 

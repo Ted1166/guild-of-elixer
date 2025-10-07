@@ -1,12 +1,12 @@
 use starknet::ContractAddress;
 use dojo::world::{IWorldDispatcher, IWorldDispatcherTrait};
-use potion_masters_guild::models::recipe::{
+use guild_of_elixer::models::recipe::{
     Recipe, ExperimentAttempt, ExperimentAttemptTrait, ExperimentResult, PlayerRecipe, PlayerRecipeTrait
 };
-use potion_masters_guild::models::player::{Player, PlayerTrait, PlayerInventory, Specialization};
-use potion_masters_guild::models::ingredient::{Ingredient, IngredientTrait};
-use potion_masters_guild::models::laboratory::{Laboratory, LaboratoryTrait};
-use potion_masters_guild::models::game_state::{IDCounter, IDCounterTrait};
+use guild_of_elixer::models::player::{Player, PlayerTrait, PlayerInventory, Specialization};
+use guild_of_elixer::models::ingredient::{Ingredient, IngredientTrait};
+use guild_of_elixer::models::laboratory::{Laboratory, LaboratoryTrait};
+use guild_of_elixer::models::game_state::{IDCounter, IDCounterTrait};
 
 #[dojo::interface]
 trait IExperimentSystem {
@@ -20,11 +20,15 @@ trait IExperimentSystem {
 
 #[dojo::contract]
 mod experiment_system {
-    use super::{IExperimentSystem, Recipe, ExperimentAttempt, ExperimentAttemptTrait, ExperimentResult};
+    use crate::models::recipe::Difficulty;
+use crate::models::recipe::RecipeType;
+use super::IWorldDispatcher;
+use dojo::world::world::ContractState;
+use super::{IExperimentSystem, Recipe, ExperimentAttempt, ExperimentAttemptTrait, ExperimentResult};
     use super::{PlayerRecipe, PlayerRecipeTrait, Player, PlayerTrait, PlayerInventory, Specialization};
     use super::{Ingredient, IngredientTrait, Laboratory, LaboratoryTrait, IDCounter, IDCounterTrait};
     use starknet::{ContractAddress, get_caller_address, get_block_timestamp};
-    use potion_masters_guild::utils::random::get_pseudo_random;
+    use guild_of_elixer::utils::random::get_pseudo_random;
 
     #[abi(embed_v0)]
     impl ExperimentSystemImpl of IExperimentSystem<ContractState> {
@@ -143,18 +147,22 @@ mod experiment_system {
             let ingredients = array![ing1, ing2, ing3];
             let mut i = 0;
             
-            loop {
-                if i >= ingredients.len() { break; }
-                
-                let ing_id = *ingredients.at(i);
+            while i < ingredients.len() {
+            
+                let _ing_id = *ingredients.at(i);
+            
                 let mut inventory = get!(world, (player_id, ing_id), (PlayerInventory));
-                
+            
                 assert(inventory.has_quantity(1), 'Insufficient ingredients');
+            
                 inventory.remove(1);
-                
+            
                 set!(world, (inventory));
+            
                 i += 1;
-            };
+            
+            }
+;
         }
 
         fn _create_discovered_recipe(
@@ -173,9 +181,9 @@ mod experiment_system {
                 return recipe_id; 
             }
             
-            use potion_masters_guild::models::recipe::{RecipeTrait, Difficulty, RecipeType};
+            use guild_of_elixer::models::recipe::{RecipeTrait, Difficulty, RecipeType};
             
-            let recipe = RecipeTrait::new(
+            let _recipe = RecipeTrait::new(
                 recipe_id,
                 'experimental_potion',
                 RecipeType::Utility,

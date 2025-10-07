@@ -1,11 +1,11 @@
 use starknet::ContractAddress;
 use dojo::world::{IWorldDispatcher, IWorldDispatcherTrait};
-use potion_masters_guild::models::customer_order::{
+use guild_of_elixer::models::customer_order::{
     CustomerOrder, CustomerOrderTrait, CustomerType, OrderPriority, OrderPool, OrderPoolTrait
 };
-use potion_masters_guild::models::player::{Player, PlayerTrait};
-use potion_masters_guild::models::potion::{Potion, PotionTrait};
-use potion_masters_guild::models::game_state::{IDCounter, IDCounterTrait};
+use guild_of_elixer::models::player::{Player, PlayerTrait};
+use guild_of_elixer::models::potion::{Potion, PotionTrait};
+use guild_of_elixer::models::game_state::{IDCounter, IDCounterTrait};
 
 #[dojo::interface]
 trait IOrderSystem {
@@ -17,11 +17,12 @@ trait IOrderSystem {
 
 #[dojo::contract]
 mod order_system {
-    use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, OrderPriority};
+    use dojo::world::world::ContractState;
+use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, OrderPriority};
     use super::{OrderPool, OrderPoolTrait, Player, PlayerTrait, Potion, PotionTrait};
     use super::{IDCounter, IDCounterTrait};
     use starknet::{ContractAddress, get_caller_address, get_block_timestamp};
-    use potion_masters_guild::utils::random::get_pseudo_random;
+    use guild_of_elixer::utils::random::get_pseudo_random;
 
     #[abi(embed_v0)]
     impl OrderSystemImpl of IOrderSystem<ContractState> {

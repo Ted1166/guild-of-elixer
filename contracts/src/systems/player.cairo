@@ -1,8 +1,8 @@
 use starknet::ContractAddress;
 use dojo::world::{IWorldDispatcher, IWorldDispatcherTrait};
-use potion_masters_guild::models::player::{Player, PlayerTrait, PlayerInventory, GuildRank, Specialization};
-use potion_masters_guild::models::laboratory::{Laboratory, LaboratoryTrait};
-use potion_masters_guild::models::game_state::{GameState, IDCounter, IDCounterTrait};
+use guild_of_elixer::models::player::{Player, PlayerTrait, PlayerInventory, GuildRank, Specialization};
+use guild_of_elixer::models::laboratory::{Laboratory, LaboratoryTrait};
+use guild_of_elixer::models::game_state::{GameState, IDCounter, IDCounterTrait};
 
 #[dojo::interface]
 trait IPlayerSystem {

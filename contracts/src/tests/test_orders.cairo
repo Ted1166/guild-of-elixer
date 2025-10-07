@@ -1,17 +1,17 @@
 #[cfg(test)]
 mod order_tests {
     use starknet::ContractAddress;
-    use dojo::world::{IWorldDispatcher, IWorldDispatcherTrait};
+    use dojo::world::IWorldDispatcher;
     use dojo::utils::test::{spawn_test_world, deploy_contract};
     
-    use potion_masters_guild::models::player::{Player, player};
-    use potion_masters_guild::models::customer_order::{CustomerOrder, customer_order, OrderPool, order_pool};
-    use potion_masters_guild::models::potion::{Potion, potion};
-    use potion_masters_guild::models::game_state::{IDCounter, i_d_counter};
+    use guild_of_elixer::models::player::{Player, player};
+    use guild_of_elixer::models::customer_order::{CustomerOrder, customer_order, OrderPool, order_pool};
+    use guild_of_elixer::models::potion::{Potion, potion};
+    use guild_of_elixer::models::game_state::{IDCounter, i_d_counter};
     
-    use potion_masters_guild::systems::player_system::{player_system, IPlayerSystemDispatcher, IPlayerSystemDispatcherTrait};
-    use potion_masters_guild::systems::order_system::{order_system, IOrderSystemDispatcher, IOrderSystemDispatcherTrait};
-    use potion_masters_guild::systems::init_system::{init_system, IInitSystemDispatcher, IInitSystemDispatcherTrait};
+    use guild_of_elixer::systems::player::{player, IPlayerSystemDispatcher, IPlayerSystemDispatcherTrait};
+    use guild_of_elixer::systems::order::{order, IOrderSystemDispatcher, IOrderSystemDispatcherTrait};
+    use guild_of_elixer::systems::init::{init, IInitSystemDispatcher, IInitSystemDispatcherTrait};
 
     fn setup_world() -> (IWorldDispatcher, IPlayerSystemDispatcher, IOrderSystemDispatcher, IInitSystemDispatcher, ContractAddress) {
         let mut models = array![

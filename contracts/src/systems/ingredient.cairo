@@ -1,10 +1,10 @@
 use starknet::ContractAddress;
 use dojo::world::{IWorldDispatcher, IWorldDispatcherTrait};
-use potion_masters_guild::models::ingredient::{
+use guild_of_elixer::models::ingredient::{
     Ingredient, IngredientTrait, IngredientMarket, IngredientMarketTrait, Season
 };
-use potion_masters_guild::models::player::{Player, PlayerTrait, PlayerInventory};
-use potion_masters_guild::models::game_state::GameState;
+use guild_of_elixer::models::player::{Player, PlayerTrait, PlayerInventory};
+use guild_of_elixer::models::game_state::GameState;
 
 #[dojo::interface]
 trait IIngredientSystem {

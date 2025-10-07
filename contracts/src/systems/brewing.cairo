@@ -1,11 +1,11 @@
 use starknet::ContractAddress;
 use dojo::world::{IWorldDispatcher, IWorldDispatcherTrait};
-use potion_masters_guild::models::player::{Player, PlayerTrait, PlayerInventory};
-use potion_masters_guild::models::recipe::{Recipe, RecipeTrait, RecipeIngredient, PlayerRecipe, PlayerRecipeTrait};
-use potion_masters_guild::models::potion::{Potion, PotionTrait, PotionEffects, PotionType, QualityGrade};
-use potion_masters_guild::models::laboratory::{Laboratory, LaboratoryTrait, BrewingProcess, BrewingProcessTrait, BrewingStatus};
-use potion_masters_guild::models::ingredient::{Ingredient, IngredientTrait};
-use potion_masters_guild::models::game_state::{IDCounter, IDCounterTrait};
+use guild_of_elixer::models::player::{Player, PlayerTrait, PlayerInventory};
+use guild_of_elixer::models::recipe::{Recipe, RecipeTrait, RecipeIngredient, PlayerRecipe, PlayerRecipeTrait};
+use guild_of_elixer::models::potion::{Potion, PotionTrait, PotionEffects, PotionType, QualityGrade};
+use guild_of_elixer::models::laboratory::{Laboratory, LaboratoryTrait, BrewingProcess, BrewingProcessTrait, BrewingStatus};
+use guild_of_elixer::models::ingredient::{Ingredient, IngredientTrait};
+use guild_of_elixer::models::game_state::{IDCounter, IDCounterTrait};
 
 #[dojo::interface]
 trait IBrewingSystem {
@@ -26,13 +26,15 @@ trait IBrewingSystem {
 
 #[dojo::contract]
 mod brewing_system {
-    use super::{IBrewingSystem, Player, PlayerTrait, PlayerInventory};
+    use super::IWorldDispatcher;
+use dojo::world::world::ContractState;
+use super::{IBrewingSystem, Player, PlayerTrait, PlayerInventory};
     use super::{Recipe, RecipeTrait, RecipeIngredient, PlayerRecipe, PlayerRecipeTrait};
     use super::{Potion, PotionTrait, PotionEffects, PotionType, QualityGrade};
     use super::{Laboratory, LaboratoryTrait, BrewingProcess, BrewingProcessTrait, BrewingStatus};
     use super::{Ingredient, IngredientTrait, IDCounter, IDCounterTrait};
     use starknet::{ContractAddress, get_caller_address, get_block_timestamp};
-    use potion_masters_guild::utils::random::get_pseudo_random;
+    use guild_of_elixer::utils::random::get_pseudo_random;
 
     #[abi(embed_v0)]
     impl BrewingSystemImpl of IBrewingSystem<ContractState> {
@@ -177,11 +179,8 @@ mod brewing_system {
             recipe_id: u32
         ) {
             let mut slot: u8 = 0;
-            loop {
-                if slot >= 5 { break; }
-                
+            while slot < 5 {
                 let recipe_ingredient = get!(world, (recipe_id, slot), (RecipeIngredient));
-                
                 if recipe_ingredient.ingredient_id != 0 {
                     let mut inventory = get!(
                         world,
@@ -197,9 +196,9 @@ mod brewing_system {
                     inventory.remove(recipe_ingredient.quantity.into());
                     set!(world, (inventory));
                 }
-                
                 slot += 1;
-            };
+            }
+;
         }
 
         fn _create_potion(
@@ -225,18 +224,18 @@ mod brewing_system {
             let potency = (final_quality.into() * 10) + 50;
             
             let potion_type = match recipe.recipe_type {
-                potion_masters_guild::models::recipe::RecipeType::Healing => PotionType::Healing,
-                potion_masters_guild::models::recipe::RecipeType::Strength => PotionType::Strength,
-                potion_masters_guild::models::recipe::RecipeType::Speed => PotionType::Speed,
-                potion_masters_guild::models::recipe::RecipeType::Intelligence => PotionType::Intelligence,
-                potion_masters_guild::models::recipe::RecipeType::Defense => PotionType::Defense,
-                potion_masters_guild::models::recipe::RecipeType::Poison => PotionType::Poison,
-                potion_masters_guild::models::recipe::RecipeType::Antidote => PotionType::Antidote,
-                potion_masters_guild::models::recipe::RecipeType::Utility => PotionType::Utility,
-                potion_masters_guild::models::recipe::RecipeType::Legendary => PotionType::Legendary,
+                guild_of_elixer::models::recipe::RecipeType::Healing => PotionType::Healing,
+                guild_of_elixer::models::recipe::RecipeType::Strength => PotionType::Strength,
+                guild_of_elixer::models::recipe::RecipeType::Speed => PotionType::Speed,
+                guild_of_elixer::models::recipe::RecipeType::Intelligence => PotionType::Intelligence,
+                guild_of_elixer::models::recipe::RecipeType::Defense => PotionType::Defense,
+                guild_of_elixer::models::recipe::RecipeType::Poison => PotionType::Poison,
+                guild_of_elixer::models::recipe::RecipeType::Antidote => PotionType::Antidote,
+                guild_of_elixer::models::recipe::RecipeType::Utility => PotionType::Utility,
+                guild_of_elixer::models::recipe::RecipeType::Legendary => PotionType::Legendary,
             };
             
-            let potion = PotionTrait::new(
+            let _potion = PotionTrait::new(
                 potion_id,
                 recipe_id,
                 recipe.name,

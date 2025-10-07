@@ -4,16 +4,16 @@ mod brewing_tests {
     use dojo::world::{IWorldDispatcher, IWorldDispatcherTrait};
     use dojo::utils::test::{spawn_test_world, deploy_contract};
     
-    use potion_masters_guild::models::player::{Player, player, PlayerInventory, player_inventory};
-    use potion_masters_guild::models::laboratory::{Laboratory, laboratory};
-    use potion_masters_guild::models::recipe::{Recipe, recipe, PlayerRecipe, player_recipe, RecipeIngredient, recipe_ingredient};
-    use potion_masters_guild::models::potion::{Potion, potion};
-    use potion_masters_guild::models::ingredient::{Ingredient, ingredient};
-    use potion_masters_guild::models::game_state::{IDCounter, i_d_counter};
+    use guild_of_elixer::models::player::{Player, player, PlayerInventory, player_inventory};
+    use guild_of_elixer::models::laboratory::{Laboratory, laboratory};
+    use guild_of_elixer::models::recipe::{Recipe, recipe, PlayerRecipe, player_recipe, RecipeIngredient, recipe_ingredient};
+    use guild_of_elixer::models::potion::{Potion, potion};
+    use guild_of_elixer::models::ingredient::{Ingredient, ingredient};
+    use guild_of_elixer::models::game_state::{IDCounter, i_d_counter};
     
-    use potion_masters_guild::systems::player_system::{player_system, IPlayerSystemDispatcher, IPlayerSystemDispatcherTrait};
-    use potion_masters_guild::systems::brewing_system::{brewing_system, IBrewingSystemDispatcher, IBrewingSystemDispatcherTrait};
-    use potion_masters_guild::systems::init_system::{init_system, IInitSystemDispatcher, IInitSystemDispatcherTrait};
+    use guild_of_elixer::systems::player_system::{player_system, IPlayerSystemDispatcher, IPlayerSystemDispatcherTrait};
+    use guild_of_elixer::systems::brewing_system::{brewing_system, IBrewingSystemDispatcher, IBrewingSystemDispatcherTrait};
+    use guild_of_elixer::systems::init_system::{init_system, IInitSystemDispatcher, IInitSystemDispatcherTrait};
 
     fn setup_world() -> (IWorldDispatcher, IPlayerSystemDispatcher, IBrewingSystemDispatcher, IInitSystemDispatcher, ContractAddress) {
         let mut models = array![
@@ -36,13 +36,13 @@ mod brewing_tests {
             array![].span()
         );
         
-        let brewing_system_address = world.deploy_contract(
+        let _brewing_system_address = world.deploy_contract(
             'salt2',
             brewing_system::TEST_CLASS_HASH.try_into().unwrap(),
             array![].span()
         );
         
-        let init_system_address = world.deploy_contract(
+        let _init_system_address = world.deploy_contract(
             'salt3',
             init_system::TEST_CLASS_HASH.try_into().unwrap(),
             array![].span()
@@ -68,19 +68,19 @@ mod brewing_tests {
         assert(player.name == 'TestAlchemist', 'Wrong player name');
         assert(player.gold == 100, 'Wrong starting gold');
         
-        let player_recipe = potion_masters_guild::models::recipe::PlayerRecipeTrait::new(
+        let _player_recipe = guild_of_elixer::models::recipe::PlayerRecipeTrait::new(
             player_address,
             1,
             starknet::get_block_timestamp()
         );
         set!(world, (player_recipe));
         
-        let mut inventory1 = PlayerInventory {
+        let mut _inventory1 = PlayerInventory {
             player_id: player_address,
             ingredient_id: 1,
             quantity: 5,
         };
-        let mut inventory2 = PlayerInventory {
+        let mut _inventory2 = PlayerInventory {
             player_id: player_address,
             ingredient_id: 2,
             quantity: 5,
@@ -110,7 +110,7 @@ mod brewing_tests {
         init_system.initialize_game();
         player_system.create_player('TestAlchemist');
         
-        let player_recipe = potion_masters_guild::models::recipe::PlayerRecipeTrait::new(
+        let _player_recipe = potion_masters_guild::models::recipe::PlayerRecipeTrait::new(
             player_address,
             1,
             starknet::get_block_timestamp()
@@ -129,7 +129,7 @@ mod brewing_tests {
         init_system.initialize_game();
         player_system.create_player('TestAlchemist');
         
-        let mut inventory = PlayerInventory {
+        let mut _inventory = PlayerInventory {
             player_id: player_address,
             ingredient_id: 1,
             quantity: 10,

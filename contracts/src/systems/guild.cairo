@@ -1,9 +1,9 @@
 use starknet::ContractAddress;
 use dojo::world::{IWorldDispatcher, IWorldDispatcherTrait};
-use potion_masters_guild::models::guild::{
+use guild_of_elixer::models::guild::{
     Guild, GuildTrait, GuildMembership, GuildMembershipTrait, MemberRank
 };
-use potion_masters_guild::models::player::{Player, PlayerTrait};
+use guild_of_elixer::models::player::{Player, PlayerTrait};
 
 #[dojo::interface]
 trait IGuildSystem {

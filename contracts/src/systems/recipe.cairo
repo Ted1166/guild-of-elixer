@@ -1,9 +1,9 @@
 use starknet::ContractAddress;
 use dojo::world::{IWorldDispatcher, IWorldDispatcherTrait};
-use potion_masters_guild::models::recipe::{
+use guild_of_elixer::models::recipe::{
     Recipe, RecipeTrait, PlayerRecipe, PlayerRecipeTrait, RecipeIngredient
 };
-use potion_masters_guild::models::player::{Player, PlayerTrait};
+use guild_of_elixer::models::player::{Player, PlayerTrait};
 
 #[dojo::interface]
 trait IRecipeSystem {
