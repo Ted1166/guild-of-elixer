@@ -22,6 +22,9 @@ build-external-contracts = ["dojo::world::world_contract::world"]
 [tool.scarb]
 allow-prebuilt-plugins = ["dojo_cairo_macros"]
 
+[tool.dojo]
+world = "src/worl.cairo"
+
 [dev-dependencies]
 cairo_test = "2.12.2"
 dojo_cairo_test = "1.7.1"

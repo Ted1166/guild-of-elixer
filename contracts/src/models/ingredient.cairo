@@ -1,6 +1,5 @@
 use starknet::ContractAddress;
 
-/// Ingredient catalog - defines all available ingredients in the game
 #[derive(Copy, Drop, Serde, Debug)]
 #[dojo::model]
 pub struct Ingredient {

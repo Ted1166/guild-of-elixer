@@ -24,24 +24,19 @@ mod player_system {
             let player_id = get_caller_address();
             let timestamp = get_block_timestamp();
             
-            // Check if player already exists
             let existing_player = get!(world, player_id, (Player));
             assert(existing_player.player_id.is_zero(), 'Player already exists');
             
-            // Create new player
             let player = PlayerTrait::new(player_id, name, timestamp);
             
-            // Create starting laboratory
             let lab = LaboratoryTrait::new(player_id);
             
-            // Update game state
             let mut game_state = get!(world, 1, (GameState));
             game_state.add_player();
             
-            // Give starting ingredients (3 common herbs)
             let starting_inventory = PlayerInventory {
                 player_id,
-                ingredient_id: 1, // Common healing herb
+                ingredient_id: 1, 
                 quantity: 5,
             };
             
