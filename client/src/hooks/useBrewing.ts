@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
 import { useDojoContext } from "../contexts/DojoContext";
+import { useDojoSetup } from "../contexts/DojoProvider";
 import type { Ingredient, Potion, Recipe } from "../../dojoConfig";
 
 export const useBrewing = () => {
-  const { isConnected } = useDojoContext();
+  const { isConnected, address } = useDojoContext();
+  const { systemCalls, loading: dojoLoading } = useDojoSetup();
   const [ingredients, setIngredients] = useState<Ingredient[]>([]);
   const [recipes, setRecipes] = useState<Recipe[]>([]);
   const [brewing, setBrewing] = useState(false);
@@ -11,7 +13,8 @@ export const useBrewing = () => {
   useEffect(() => {
     if (!isConnected) return;
 
-    // Mock data - replace with actual Dojo queries later
+    // TODO: Fetch from Torii/contracts
+    // For now, use mock data
     setIngredients([
       { id: 1, name: "Moonflower", rarity: 1, quantity: 5 },
       { id: 2, name: "Dragon Scale", rarity: 3, quantity: 2 },
@@ -26,23 +29,21 @@ export const useBrewing = () => {
   }, [isConnected]);
 
   const brewPotion = async (recipeId: number): Promise<Potion | null> => {
+    if (!systemCalls) {
+      console.error("System calls not available");
+      return null;
+    }
+
     try {
       setBrewing(true);
       
-      // Simulate brewing time
-      await new Promise(resolve => setTimeout(resolve, 3000));
+      console.log("Brewing potion on-chain...");
+      const tx = await systemCalls.brew_potion(recipeId);
+      console.log("Brew transaction:", tx.transaction_hash);
       
       const recipe = recipes.find(r => r.id === recipeId);
       
-      const potion: Potion = {
-        id: Date.now(),
-        name: recipe?.name || "Unknown Potion",
-        ingredients: recipe?.ingredient_ids || [],
-        tier: recipe?.tier || 1,
-        value: 50,
-      };
-
-      // Consume ingredients
+      // Update local state
       setIngredients(prev =>
         prev.map(ing => {
           if (recipe?.ingredient_ids.includes(ing.id)) {
@@ -51,6 +52,14 @@ export const useBrewing = () => {
           return ing;
         })
       );
+
+      const potion: Potion = {
+        id: Date.now(),
+        name: recipe?.name || "Unknown Potion",
+        ingredients: recipe?.ingredient_ids || [],
+        tier: recipe?.tier || 1,
+        value: 50,
+      };
 
       return potion;
     } catch (error) {
@@ -62,12 +71,17 @@ export const useBrewing = () => {
   };
 
   const buyIngredient = async (ingredientId: number, quantity: number) => {
+    if (!systemCalls) {
+      console.error("System calls not available");
+      return;
+    }
+
     try {
-      console.log(`Buying ${quantity}x ingredient ${ingredientId}`);
+      console.log(`Buying ingredient ${ingredientId} on-chain...`);
+      const tx = await systemCalls.buy_ingredient(ingredientId, quantity);
+      console.log("Buy transaction:", tx.transaction_hash);
       
-      // Simulate purchase
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
+      // Update local state
       setIngredients(prev =>
         prev.map(ing =>
           ing.id === ingredientId
@@ -77,6 +91,7 @@ export const useBrewing = () => {
       );
     } catch (error) {
       console.error("Failed to buy ingredient:", error);
+      throw error;
     }
   };
 
