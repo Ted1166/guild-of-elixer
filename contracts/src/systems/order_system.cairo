@@ -1,5 +1,4 @@
 use starknet::ContractAddress;
-use dojo::world::{IWorldDispatcher, IWorldDispatcherTrait};
 use guild_of_elixer::models::customer_order::{
     CustomerOrder, CustomerOrderTrait, CustomerType, OrderPriority, OrderPool, OrderPoolTrait
 };
@@ -7,30 +6,66 @@ use guild_of_elixer::models::player::{Player, PlayerTrait};
 use guild_of_elixer::models::potion::{Potion, PotionTrait};
 use guild_of_elixer::models::game_state::{IDCounter, IDCounterTrait};
 
-#[dojo::interface]
-trait IOrderSystem {
-    fn generate_daily_orders(ref world: IWorldDispatcher);
-    fn claim_order(ref world: IWorldDispatcher, order_id: u64);
-    fn fulfill_order(ref world: IWorldDispatcher, order_id: u64, potion_id: u64);
-    fn get_available_orders(world: @IWorldDispatcher, player_id: ContractAddress) -> Array<u64>;
+#[starknet::interface]
+trait IOrderSystem<T> {
+    fn generate_daily_orders(ref self: T);
+    fn claim_order(ref self: T, order_id: u64);
+    fn fulfill_order(ref self: T, order_id: u64, potion_id: u64);
+    fn get_available_orders(self: @T, player_id: ContractAddress) -> Array<u64>;
 }
 
 #[dojo::contract]
 mod order_system {
-    use dojo::world::world::ContractState;
-use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, OrderPriority};
+    use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, OrderPriority};
     use super::{OrderPool, OrderPoolTrait, Player, PlayerTrait, Potion, PotionTrait};
     use super::{IDCounter, IDCounterTrait};
     use starknet::{ContractAddress, get_caller_address, get_block_timestamp};
     use guild_of_elixer::utils::random::get_pseudo_random;
+    use dojo::model::ModelStorage;
+
+    #[event]
+    #[derive(Drop, starknet::Event)]
+    pub enum Event {
+        DailyOrdersGenerated: DailyOrdersGenerated,
+        OrderClaimed: OrderClaimed,
+        OrderFulfilled: OrderFulfilled,
+    }
+
+    #[derive(Drop, starknet::Event)]
+    pub struct DailyOrdersGenerated {
+        #[key]
+        pub day: u64,
+        pub order_count: u32,
+        pub timestamp: u64,
+    }
+
+    #[derive(Drop, starknet::Event)]
+    pub struct OrderClaimed {
+        #[key]
+        pub order_id: u64,
+        pub player_id: ContractAddress,
+        pub deadline: u64,
+    }
+
+    #[derive(Drop, starknet::Event)]
+    pub struct OrderFulfilled {
+        #[key]
+        pub order_id: u64,
+        pub player_id: ContractAddress,
+        pub potion_id: u64,
+        pub payment: u64,
+        pub reputation_gained: u8,
+        pub on_time: bool,
+    }
 
     #[abi(embed_v0)]
     impl OrderSystemImpl of IOrderSystem<ContractState> {
-        fn generate_daily_orders(ref world: IWorldDispatcher) {
+        fn generate_daily_orders(ref self: ContractState) {
+            let mut world = self.world_default();
             let timestamp = get_block_timestamp();
             let current_day = timestamp / 86400;
             
-            let mut pool = get!(world, current_day, (OrderPool));
+            let mut pool: OrderPool = world.read_model(current_day);
             
             if pool.day == current_day && pool.total_orders_generated > 0 {
                 return;
@@ -43,13 +78,13 @@ use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, Order
             let seed = timestamp.into();
             let order_count = 5 + (get_pseudo_random(seed, 0) % 4).try_into().unwrap();
             
-            let mut order_counter = get!(world, 'customer_order', (IDCounter));
+            let mut order_counter: IDCounter = world.read_model('customer_order');
             
             let mut i: u32 = 0;
             loop {
                 if i >= order_count { break; }
                 
-                let order_id = order_counter.next();
+                let order_id = IDCounterTrait::next(ref order_counter);
                 let order = self._generate_order(
                     order_id,
                     seed,
@@ -58,61 +93,68 @@ use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, Order
                 );
                 
                 pool.record_order_generated();
-                set!(world, (order));
+                world.write_model(@order);
                 
                 i += 1;
             };
             
-            set!(world, (pool, order_counter));
+            world.write_model(@pool);
+            world.write_model(@order_counter);
             
-            emit!(world, DailyOrdersGenerated {
-                day: current_day,
-                order_count,
-                timestamp,
-            });
+            self.emit(Event::DailyOrdersGenerated(
+                DailyOrdersGenerated {
+                    day: current_day,
+                    order_count,
+                    timestamp,
+                }
+            ));
         }
 
-        fn claim_order(ref world: IWorldDispatcher, order_id: u64) {
+        fn claim_order(ref self: ContractState, order_id: u64) {
+            let mut world = self.world_default();
             let player_id = get_caller_address();
             let timestamp = get_block_timestamp();
             
-            let player = get!(world, player_id, (Player));
-            let mut order = get!(world, order_id, (CustomerOrder));
+            let player: Player = world.read_model(player_id);
+            let mut order: CustomerOrder = world.read_model(order_id);
             let current_day = timestamp / 86400;
-            let mut pool = get!(world, current_day, (OrderPool));
+            let mut pool: OrderPool = world.read_model(current_day);
             
-            assert(order.can_claim(player.reputation), 'Insufficient reputation');
-            assert(!order.is_expired(timestamp), 'Order expired');
+            assert!(order.can_claim(player.reputation), "Insufficient reputation");
+            assert!(!order.is_expired(timestamp), "Order expired");
             
             order.claim(player_id);
             pool.record_order_claimed();
             
-            set!(world, (order, pool));
+            world.write_model(@order);
+            world.write_model(@pool);
             
-            emit!(world, OrderClaimed {
-                order_id,
-                player_id,
-                deadline: order.deadline,
-            });
+            self.emit(Event::OrderClaimed(
+                OrderClaimed {
+                    order_id,
+                    player_id,
+                    deadline: order.deadline,
+                }
+            ));
         }
 
-        fn fulfill_order(ref world: IWorldDispatcher, order_id: u64, potion_id: u64) {
+        fn fulfill_order(ref self: ContractState, order_id: u64, potion_id: u64) {
+            let mut world = self.world_default();
             let player_id = get_caller_address();
             let timestamp = get_block_timestamp();
             
-            let mut player = get!(world, player_id, (Player));
-            let mut order = get!(world, order_id, (CustomerOrder));
-            let mut potion = get!(world, potion_id, (Potion));
+            let mut player: Player = world.read_model(player_id);
+            let mut order: CustomerOrder = world.read_model(order_id);
+            let mut potion: Potion = world.read_model(potion_id);
             let current_day = timestamp / 86400;
-            let mut pool = get!(world, current_day, (OrderPool));
+            let mut pool: OrderPool = world.read_model(current_day);
             
-            assert(order.claimed_by == Option::Some(player_id), 'Order not claimed by you');
-            assert(potion.creator == player_id, 'Not your potion');
-            assert(potion.is_available(), 'Potion not available');
-            assert(potion.recipe_name == order.potion_required, 'Wrong potion type');
-            assert(!potion.is_expired(timestamp), 'Potion expired');
-            
-            assert(potion.quality >= order.min_quality, 'Quality too low');
+            assert!(order.claimed_by == Option::Some(player_id), "Order not claimed by you");
+            assert!(potion.creator == player_id, "Not your potion");
+            assert!(potion.is_available(), "Potion not available");
+            assert!(potion.recipe_name == order.potion_required, "Wrong potion type");
+            assert!(!potion.is_expired(timestamp), "Potion expired");
+            assert!(potion.quality >= order.min_quality, "Quality too low");
             
             let delivered_on_time = !order.is_expired(timestamp);
             let final_payment = order.calculate_final_payment(
@@ -128,29 +170,35 @@ use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, Order
             potion.mark_as_consumed();
             pool.record_order_fulfilled();
             
-            set!(world, (player, order, potion, pool));
+            world.write_model(@player);
+            world.write_model(@order);
+            world.write_model(@potion);
+            world.write_model(@pool);
             
-            emit!(world, OrderFulfilled {
-                order_id,
-                player_id,
-                potion_id,
-                payment: final_payment,
-                reputation_gained: order.reputation_reward,
-                on_time: delivered_on_time,
-            });
+            self.emit(Event::OrderFulfilled(
+                OrderFulfilled {
+                    order_id,
+                    player_id,
+                    potion_id,
+                    payment: final_payment,
+                    reputation_gained: order.reputation_reward,
+                    on_time: delivered_on_time,
+                }
+            ));
         }
 
         fn get_available_orders(
-            world: @IWorldDispatcher,
+            self: @ContractState,
             player_id: ContractAddress
         ) -> Array<u64> {
-            let player = get!(world, player_id, (Player));
+            let world = self.world_default();
+            let player: Player = world.read_model(player_id);
             let timestamp = get_block_timestamp();
             let current_day = timestamp / 86400;
-            let pool = get!(world, current_day, (OrderPool));
+            let _pool: OrderPool = world.read_model(current_day);
             
             let mut available = ArrayTrait::new();
-            let mut order_counter = get!(world, 'customer_order', (IDCounter));
+            let order_counter: IDCounter = world.read_model('customer_order');
             
             let start_id = if order_counter.current_id > 100 {
                 order_counter.current_id - 100
@@ -162,7 +210,7 @@ use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, Order
             loop {
                 if id >= order_counter.current_id { break; }
                 
-                let order = get!(world, id, (CustomerOrder));
+                let order: CustomerOrder = world.read_model(id);
                 
                 if order.is_available() 
                     && !order.is_expired(timestamp)
@@ -179,6 +227,10 @@ use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, Order
 
     #[generate_trait]
     impl InternalImpl of InternalTrait {
+        fn world_default(self: @ContractState) -> dojo::world::WorldStorage {
+            self.world(@"guild_of_elixer")
+        }
+
         fn _generate_order(
             ref self: ContractState,
             order_id: u64,
@@ -188,12 +240,12 @@ use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, Order
         ) -> CustomerOrder {
             let random_val = get_pseudo_random(seed, index.into());
             
-            let tier_roll = (random_val % 100).try_into().unwrap();
-            let customer_type = if tier_roll < 60 {
+            let tier_roll: u8 = (random_val % 100).try_into().unwrap();
+            let customer_type = if tier_roll < 60_u8 {
                 self._get_common_customer(random_val)
-            } else if tier_roll < 85 {
+            } else if tier_roll < 85_u8 {
                 self._get_professional_customer(random_val)
-            } else if tier_roll < 95 {
+            } else if tier_roll < 95_u8 {
                 self._get_noble_customer(random_val)
             } else {
                 self._get_royal_customer(random_val)
@@ -221,7 +273,8 @@ use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, Order
         }
 
         fn _get_common_customer(ref self: ContractState, seed: u256) -> CustomerType {
-            match seed % 3 {
+            let value: u8 = (seed % 3).try_into().unwrap();
+            match value {
                 0 => CustomerType::Villager,
                 1 => CustomerType::Farmer,
                 _ => CustomerType::Merchant,
@@ -229,7 +282,8 @@ use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, Order
         }
 
         fn _get_professional_customer(ref self: ContractState, seed: u256) -> CustomerType {
-            match seed % 4 {
+            let value: u8 = (seed % 4).try_into().unwrap();
+            match value {
                 0 => CustomerType::Knight,
                 1 => CustomerType::Healer,
                 2 => CustomerType::Scholar,
@@ -238,7 +292,8 @@ use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, Order
         }
 
         fn _get_noble_customer(ref self: ContractState, seed: u256) -> CustomerType {
-            match seed % 3 {
+            let value: u8 = (seed % 3).try_into().unwrap();
+            match value {
                 0 => CustomerType::Baron,
                 1 => CustomerType::Countess,
                 _ => CustomerType::Duke,
@@ -246,16 +301,15 @@ use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, Order
         }
 
         fn _get_royal_customer(ref self: ContractState, seed: u256) -> CustomerType {
-            match seed % 3 {
+            let value: u8 = (seed % 3).try_into().unwrap();
+            match value {
                 0 => CustomerType::King,
                 1 => CustomerType::Queen,
                 _ => CustomerType::GuildMaster,
             }
         }
 
-        fn _get_order_params(
-            ref self: ContractState,
-            customer_type: CustomerType
+        fn _get_order_params(ref self: ContractState, customer_type: CustomerType
         ) -> (u64, u8, u32, OrderPriority, u8) {
             match customer_type {
                 CustomerType::Villager => (20, 1, 72, OrderPriority::Normal, 30),
@@ -275,7 +329,8 @@ use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, Order
         }
 
         fn _generate_customer_name(ref self: ContractState, seed: u256) -> felt252 {
-            match seed % 10 {
+            let value: u8 = (seed % 10).try_into().unwrap();
+            match value {
                 0 => 'Aldric',
                 1 => 'Beatrice',
                 2 => 'Cedric',
@@ -309,37 +364,5 @@ use super::{IOrderSystem, CustomerOrder, CustomerOrderTrait, CustomerType, Order
                 CustomerType::GuildMaster => 'grand_panacea',
             }
         }
-    }
-
-    #[event]
-    #[derive(Drop, starknet::Event)]
-    enum Event {
-        DailyOrdersGenerated: DailyOrdersGenerated,
-        OrderClaimed: OrderClaimed,
-        OrderFulfilled: OrderFulfilled,
-    }
-
-    #[derive(Drop, starknet::Event)]
-    struct DailyOrdersGenerated {
-        day: u64,
-        order_count: u32,
-        timestamp: u64,
-    }
-
-    #[derive(Drop, starknet::Event)]
-    struct OrderClaimed {
-        order_id: u64,
-        player_id: ContractAddress,
-        deadline: u64,
-    }
-
-    #[derive(Drop, starknet::Event)]
-    struct OrderFulfilled {
-        order_id: u64,
-        player_id: ContractAddress,
-        potion_id: u64,
-        payment: u64,
-        reputation_gained: u8,
-        on_time: bool,
     }
 }

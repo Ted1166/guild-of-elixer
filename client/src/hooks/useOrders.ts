@@ -3,14 +3,14 @@ import { useDojoContext } from "../contexts/DojoContext";
 import type { Order } from "../../dojoConfig";
 
 export const useOrders = () => {
-  const { account, isInitialized } = useDojoContext();
+  const { isConnected } = useDojoContext();
   const [orders, setOrders] = useState<Order[]>([]);
   const [completingOrder, setCompletingOrder] = useState(false);
 
   useEffect(() => {
-    if (!isInitialized || !account) return;
+    if (!isConnected) return;
 
-    // Mock orders - replace with actual Dojo queries
+    // Mock orders
     setOrders([
       {
         id: 1,
@@ -19,7 +19,7 @@ export const useOrders = () => {
         potion_id: 1,
         reward_gold: 50,
         reward_reputation: 10,
-        expires_at: Date.now() + 300000,
+        expires_at: Date.now() + 300000, // 5 minutes
       },
       {
         id: 2,
@@ -28,7 +28,7 @@ export const useOrders = () => {
         potion_id: 2,
         reward_gold: 150,
         reward_reputation: 30,
-        expires_at: Date.now() + 600000,
+        expires_at: Date.now() + 600000, // 10 minutes
       },
       {
         id: 3,
@@ -37,19 +37,18 @@ export const useOrders = () => {
         potion_id: 3,
         reward_gold: 500,
         reward_reputation: 100,
-        expires_at: Date.now() + 900000,
+        expires_at: Date.now() + 900000, // 15 minutes
       },
     ]);
-  }, [account, isInitialized]);
+  }, [isConnected]);
 
   const completeOrder = async (orderId: number, potionId: number) => {
-    if (!account) return;
-
     try {
       setCompletingOrder(true);
-      // TODO: Call complete_order contract function
+      
       console.log(`Completing order ${orderId} with potion ${potionId}`);
       
+      // Simulate completion
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       setOrders(prev => prev.filter(order => order.id !== orderId));

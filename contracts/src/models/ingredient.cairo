@@ -1,4 +1,5 @@
 use starknet::ContractAddress;
+use guild_of_elixer::models::game_state::Season;
 
 #[derive(Copy, Drop, Serde, Debug)]
 #[dojo::model]
@@ -162,13 +163,13 @@ pub impl IngredientImpl of IngredientTrait {
 }
 
 /// Game season tracker
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
-pub enum Season {
-    Spring,
-    Summer,
-    Autumn,
-    Winter,
-}
+// #[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+// pub enum Season {
+//     Spring,
+//     Summer,
+//     Autumn,
+//     Winter,
+// }
 
 /// Global ingredient market state
 #[derive(Copy, Drop, Serde, Debug)]

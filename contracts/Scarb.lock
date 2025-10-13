@@ -27,8 +27,9 @@ dependencies = [
 
 [[package]]
 name = "guild_of_elixer"
-version = "1.7.1"
+version = "1.7.0"
 dependencies = [
  "dojo",
+ "dojo_cairo_macros",
  "dojo_cairo_test",
 ]

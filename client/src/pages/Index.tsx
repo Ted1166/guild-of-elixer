@@ -3,74 +3,77 @@ import { PlayerInfo } from "../components/PlayerInfo";
 import { IngredientShop } from "../components/IngredientShop";
 import { BrewingLab } from "../components/BrewingLab";
 import { OrderBoard } from "../components/OrderBoard";
-import { DojoProvider, useDojoContext } from "../contexts/DojoContext";
+import { useDojoContext } from "../contexts/DojoContext";
 import { Beaker, ShoppingCart, ScrollText } from "lucide-react";
 import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const GameContent = () => {
-  const { account } = useDojoContext();
+  const { isConnected } = useDojoContext();
   const [activeTab, setActiveTab] = useState("brewing");
 
-  if (!account) {
+  if (!isConnected) {
     return <CartridgeLogin />;
   }
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-purple-900 via-purple-800 to-indigo-900 p-6">
+      {/* Show connected wallet in corner */}
+      <CartridgeLogin />
+
       <div className="max-w-7xl mx-auto space-y-6">
-        <div className="text-center mb-8">
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="text-center mb-8"
+        >
           <h1 className="text-5xl font-bold text-white mb-2">
             🧪 Potion Master's Guild
           </h1>
           <p className="text-purple-200 text-lg">
             Brew legendary potions and build your reputation
           </p>
-        </div>
+        </motion.div>
 
         <PlayerInfo />
 
         <div className="w-full">
           <div className="grid w-full grid-cols-3 gap-2 p-1 bg-black/40 backdrop-blur rounded-lg border border-purple-500/20 mb-6">
-            <button
-              onClick={() => setActiveTab("brewing")}
-              className={`flex items-center justify-center gap-2 px-4 py-2 rounded-md font-medium transition-colors ${
-                activeTab === "brewing"
-                  ? "bg-purple-600 text-white"
-                  : "text-purple-200 hover:text-white"
-              }`}
-            >
-              <Beaker className="w-4 h-4" />
-              Brewing Lab
-            </button>
-            <button
-              onClick={() => setActiveTab("shop")}
-              className={`flex items-center justify-center gap-2 px-4 py-2 rounded-md font-medium transition-colors ${
-                activeTab === "shop"
-                  ? "bg-purple-600 text-white"
-                  : "text-purple-200 hover:text-white"
-              }`}
-            >
-              <ShoppingCart className="w-4 h-4" />
-              Market
-            </button>
-            <button
-              onClick={() => setActiveTab("orders")}
-              className={`flex items-center justify-center gap-2 px-4 py-2 rounded-md font-medium transition-colors ${
-                activeTab === "orders"
-                  ? "bg-purple-600 text-white"
-                  : "text-purple-200 hover:text-white"
-              }`}
-            >
-              <ScrollText className="w-4 h-4" />
-              Orders
-            </button>
+            {[
+              { id: "brewing", icon: Beaker, label: "Brewing Lab" },
+              { id: "shop", icon: ShoppingCart, label: "Market" },
+              { id: "orders", icon: ScrollText, label: "Orders" },
+            ].map((tab) => (
+              <motion.button
+                key={tab.id}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center justify-center gap-2 px-4 py-2 rounded-md font-medium transition-all ${
+                  activeTab === tab.id
+                    ? "bg-purple-600 text-white shadow-lg shadow-purple-500/50"
+                    : "text-purple-200 hover:text-white hover:bg-purple-500/20"
+                }`}
+              >
+                <tab.icon className="w-4 h-4" />
+                {tab.label}
+              </motion.button>
+            ))}
           </div>
 
-          <div>
-            {activeTab === "brewing" && <BrewingLab />}
-            {activeTab === "shop" && <IngredientShop />}
-            {activeTab === "orders" && <OrderBoard />}
-          </div>
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeTab}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -20 }}
+              transition={{ duration: 0.3 }}
+            >
+              {activeTab === "brewing" && <BrewingLab />}
+              {activeTab === "shop" && <IngredientShop />}
+              {activeTab === "orders" && <OrderBoard />}
+            </motion.div>
+          </AnimatePresence>
         </div>
       </div>
     </div>
@@ -78,11 +81,7 @@ const GameContent = () => {
 };
 
 const Index = () => {
-  return (
-    <DojoProvider>
-      <GameContent />
-    </DojoProvider>
-  );
+  return <GameContent />;
 };
 
 export default Index;

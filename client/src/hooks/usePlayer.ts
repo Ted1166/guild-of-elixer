@@ -3,20 +3,28 @@ import { useDojoContext } from "../contexts/DojoContext";
 import type { Player } from "../../dojoConfig";
 
 export const usePlayer = () => {
-  const { account, isInitialized } = useDojoContext();
+  const { account, address, isConnected } = useDojoContext();
   const [player, setPlayer] = useState<Player | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!isInitialized || !account) return;
+    // If not connected, keep loading
+    if (!isConnected || !address) {
+      setLoading(true);
+      return;
+    }
 
+    // Simulate fetching player data
     const fetchPlayer = async () => {
       try {
         setLoading(true);
-        // TODO: Implement actual Dojo query
-        // For now, return mock data
+        
+        // Simulate network delay
+        await new Promise(resolve => setTimeout(resolve, 500));
+        
+        // Return mock data with connected address
         setPlayer({
-          player: account.address,
+          player: address,
           gold: 100,
           reputation: 0,
           guild_rank: 1,
@@ -29,16 +37,15 @@ export const usePlayer = () => {
     };
 
     fetchPlayer();
-  }, [account, isInitialized]);
+  }, [address, isConnected]);
 
   const initializePlayer = async () => {
-    if (!account) return;
+    if (!address) return;
 
     try {
-      // TODO: Call spawn/initialize contract function
       console.log("Initializing player...");
       setPlayer({
-        player: account.address,
+        player: address,
         gold: 100,
         reputation: 0,
         guild_rank: 1,

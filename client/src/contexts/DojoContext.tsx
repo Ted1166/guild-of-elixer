@@ -1,22 +1,23 @@
-import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
-import { Account, RpcProvider } from "starknet";
-import { BurnerManager } from "@dojoengine/create-burner";
-import { setupDojo } from "../dojo/setup";
+import { createContext, type ReactNode, useContext } from "react";
+import { useAccount, useConnect, useDisconnect } from "@starknet-react/core";
+import { Account } from "starknet";
 
 interface DojoContextType {
-  provider: RpcProvider | null;
-  burnerManager: BurnerManager | null;
-  masterAccount: Account | null;
   account: Account | null;
-  isInitialized: boolean;
+  address: string | undefined;
+  isConnected: boolean;
+  isConnecting: boolean;
+  connect: () => void;
+  disconnect: () => void;
 }
 
 const DojoContext = createContext<DojoContextType>({
-  provider: null,
-  burnerManager: null,
-  masterAccount: null,
   account: null,
-  isInitialized: false,
+  address: undefined,
+  isConnected: false,
+  isConnecting: false,
+  connect: () => {},
+  disconnect: () => {},
 });
 
 export const useDojoContext = () => {
@@ -32,40 +33,47 @@ interface DojoProviderProps {
 }
 
 export const DojoProvider = ({ children }: DojoProviderProps) => {
-  const [provider, setProvider] = useState<RpcProvider | null>(null);
-  const [burnerManager, setBurnerManager] = useState<BurnerManager | null>(null);
-  const [masterAccount, setMasterAccount] = useState<Account | null>(null);
-  const [account, setAccount] = useState<Account | null>(null);
-  const [isInitialized, setIsInitialized] = useState(false);
+  const { address, account, isConnected, isConnecting } = useAccount();
+  const { connect, connectors } = useConnect();
+  const { disconnect } = useDisconnect();
 
-  useEffect(() => {
-    const initDojo = async () => {
+  // Get Cartridge connector (first in list)
+  const cartridgeConnector = connectors[0];
+
+  const handleConnect = async () => {
+    if (!isConnected && cartridgeConnector) {
       try {
-        const setup = await setupDojo();
-        setProvider(setup.provider);
-        setBurnerManager(setup.burnerManager);
-        setMasterAccount(setup.masterAccount);
-        
-        // Use master account for now
-        setAccount(setup.masterAccount);
-        
-        setIsInitialized(true);
-      } catch (error) {
-        console.error("Failed to initialize Dojo:", error);
+        connect({ connector: cartridgeConnector });
+      } catch (error: any) {
+        // Silently handle user rejection
+        if (error?.code === 4001 || error?.message?.includes('rejected')) {
+          console.log('User cancelled wallet connection');
+          return;
+        }
+        console.error('Connection error:', error);
       }
-    };
+    }
+  };
 
-    initDojo();
-  }, []);
+  const handleDisconnect = () => {
+    if (isConnected) {
+      try {
+        disconnect();
+      } catch (error) {
+        console.error('Disconnect error:', error);
+      }
+    }
+  };
 
   return (
     <DojoContext.Provider
       value={{
-        provider,
-        burnerManager,
-        masterAccount,
-        account,
-        isInitialized,
+        account: account as Account | null,
+        address,
+        isConnected,
+        isConnecting,
+        connect: handleConnect,
+        disconnect: handleDisconnect,
       }}
     >
       {children}
