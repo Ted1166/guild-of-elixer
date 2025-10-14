@@ -1,10 +1,14 @@
 import { useBrewing } from "../hooks/useBrewing";
-import { Beaker, Loader2, Lock, Sparkles, Flame, Droplet } from "lucide-react";
+import { Beaker, Loader2, Lock, Sparkles, Flame, Droplet, ShoppingCart, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import ConfettiExplosion from "react-confetti-explosion";
 
-export const BrewingLab = () => {
+interface BrewingLabProps {
+  onSwitchToMarket?: () => void; // Optional callback to switch tabs
+}
+
+export const BrewingLab = ({ onSwitchToMarket }: BrewingLabProps) => {
   const { recipes, ingredients, brewing, brewPotion } = useBrewing();
   const [selectedRecipe, setSelectedRecipe] = useState<number | null>(null);
   const [showSuccess, setShowSuccess] = useState(false);
@@ -36,6 +40,13 @@ export const BrewingLab = () => {
     });
   };
 
+  const getMissingIngredients = (ingredientIds: number[]) => {
+    return ingredientIds.filter(id => {
+      const ingredient = ingredients.find(ing => ing.id === id);
+      return !ingredient || ingredient.quantity === 0;
+    });
+  };
+
   const getRecipeTierColor = (tier: number) => {
     switch (tier) {
       case 1: return "from-gray-400 to-gray-600";
@@ -54,7 +65,6 @@ export const BrewingLab = () => {
     }
   };
 
-  // Show brewing animation whenever brewingRecipeId is set
   const isCurrentlyBrewing = brewingRecipeId !== null;
 
   return (
@@ -85,7 +95,7 @@ export const BrewingLab = () => {
           Brewing Laboratory
         </h2>
 
-        {/* Brewing Animation Area - Show when brewing */}
+        {/* Brewing Animation Area */}
         <AnimatePresence>
           {isCurrentlyBrewing && (
             <motion.div
@@ -94,7 +104,6 @@ export const BrewingLab = () => {
               exit={{ opacity: 0, scale: 0.8 }}
               className="mb-6 p-6 bg-gradient-to-br from-purple-900/50 to-pink-900/50 rounded-xl border border-purple-500/30 relative overflow-hidden"
             >
-              {/* Success Confetti */}
               {showSuccess && (
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50">
                   <ConfettiExplosion
@@ -106,9 +115,7 @@ export const BrewingLab = () => {
                 </div>
               )}
 
-              {/* Cauldron Container */}
               <div className="relative">
-                {/* Steam/Smoke Effect */}
                 <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-32 h-32">
                   {[...Array(5)].map((_, i) => (
                     <motion.div
@@ -130,9 +137,7 @@ export const BrewingLab = () => {
                   ))}
                 </div>
 
-                {/* Cauldron */}
                 <div className="relative mx-auto w-48 h-48 flex items-center justify-center">
-                  {/* Flames underneath */}
                   <div className="absolute -bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
                     {[...Array(5)].map((_, i) => (
                       <motion.div
@@ -152,29 +157,22 @@ export const BrewingLab = () => {
                     ))}
                   </div>
 
-                  {/* Cauldron Bowl */}
                   <motion.div
                     animate={{ rotate: [0, -2, 2, 0] }}
                     transition={{ duration: 2, repeat: Infinity }}
                     className="relative w-40 h-40 bg-gradient-to-br from-gray-700 to-gray-900 rounded-full border-4 border-gray-800 shadow-2xl overflow-hidden"
                   >
-                    {/* Liquid */}
                     <motion.div
-                      animate={{
-                        y: [0, -5, 0],
-                      }}
+                      animate={{ y: [0, -5, 0] }}
                       transition={{ duration: 1.5, repeat: Infinity }}
                       className="absolute bottom-0 w-full h-3/4 bg-gradient-to-t from-purple-600 to-pink-500"
                     />
 
-                    {/* Bubbles */}
                     {[...Array(8)].map((_, i) => (
                       <motion.div
                         key={i}
                         className="absolute bottom-0 w-3 h-3 bg-white/40 rounded-full"
-                        style={{
-                          left: `${20 + i * 10}%`,
-                        }}
+                        style={{ left: `${20 + i * 10}%` }}
                         animate={{
                           y: [0, -100],
                           opacity: [1, 0],
@@ -187,7 +185,6 @@ export const BrewingLab = () => {
                       />
                     ))}
 
-                    {/* Sparkles on surface */}
                     <div className="absolute top-4 left-1/2 -translate-x-1/2">
                       <motion.div
                         animate={{ rotate: 360 }}
@@ -199,7 +196,6 @@ export const BrewingLab = () => {
                   </motion.div>
                 </div>
 
-                {/* Status Text */}
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -241,6 +237,7 @@ export const BrewingLab = () => {
             const canBrew = hasIngredients(recipe.ingredient_ids);
             const isLocked = !recipe.discovered;
             const isThisRecipeBrewing = brewingRecipeId === recipe.id;
+            const missingIngredientIds = getMissingIngredients(recipe.ingredient_ids);
 
             return (
               <motion.div
@@ -255,7 +252,6 @@ export const BrewingLab = () => {
                     : "bg-black/20 border-gray-500/10"
                 } ${selectedRecipe === recipe.id ? "ring-2 ring-purple-500" : ""}`}
               >
-                {/* Tier glow effect */}
                 {recipe.discovered && (
                   <div className={`absolute inset-0 bg-gradient-to-br ${getRecipeTierColor(recipe.tier)} opacity-5`} />
                 )}
@@ -294,7 +290,6 @@ export const BrewingLab = () => {
 
                   {recipe.discovered && (
                     <>
-                      {/* Required Ingredients */}
                       <div className="mb-4 p-3 bg-black/30 rounded-lg">
                         <p className="text-xs text-purple-300 mb-2 font-semibold">Required Ingredients:</p>
                         <div className="flex flex-wrap gap-2">
@@ -311,12 +306,35 @@ export const BrewingLab = () => {
                                 }`}
                               >
                                 <Droplet className="w-3 h-3" />
-                                <span>{ingredient?.name || "Unknown"}</span>
+                                <span>{ingredient?.name || "Unknown"} ({ingredient?.quantity || 0})</span>
                               </div>
                             );
                           })}
                         </div>
                       </div>
+
+                      {/* Missing Ingredients Alert */}
+                      {!canBrew && missingIngredientIds.length > 0 && onSwitchToMarket && (
+                        <div className="mb-3 p-3 bg-orange-500/10 border border-orange-500/30 rounded-lg">
+                          <div className="flex items-start gap-2">
+                            <AlertCircle className="w-4 h-4 text-orange-400 mt-0.5" />
+                            <div className="flex-1">
+                              <p className="text-xs text-orange-300 mb-2">
+                                You need more ingredients to brew this potion
+                              </p>
+                              <motion.button
+                                whileHover={{ scale: 1.05 }}
+                                whileTap={{ scale: 0.95 }}
+                                onClick={onSwitchToMarket}
+                                className="flex items-center gap-1 px-3 py-1 bg-orange-600 hover:bg-orange-700 rounded-md text-xs text-white font-semibold"
+                              >
+                                <ShoppingCart className="w-3 h-3" />
+                                Go to Market
+                              </motion.button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
 
                       {/* Brew Button */}
                       <motion.button
@@ -353,9 +371,24 @@ export const BrewingLab = () => {
                   {!recipe.discovered && (
                     <div className="text-center py-6">
                       <Lock className="w-12 h-12 text-gray-500 mx-auto mb-2" />
-                      <p className="text-gray-500 text-sm">
+                      <p className="text-gray-500 text-sm mb-3">
                         Discover this recipe through experimentation
                       </p>
+                      {onSwitchToMarket && (
+                        <motion.button
+                          whileHover={{ scale: 1.05 }}
+                          whileTap={{ scale: 0.95 }}
+                          onClick={() => {
+                            // Switch to discovery tab
+                            const discoveryTab = document.querySelector('[data-tab="discovery"]') as HTMLElement;
+                            if (discoveryTab) discoveryTab.click();
+                          }}
+                          className="px-4 py-2 bg-purple-600 hover:bg-purple-700 rounded-lg text-white text-sm font-semibold"
+                        >
+                          <Sparkles className="w-4 h-4 inline mr-2" />
+                          Visit Discovery Lab
+                        </motion.button>
+                      )}
                     </div>
                   )}
                 </div>

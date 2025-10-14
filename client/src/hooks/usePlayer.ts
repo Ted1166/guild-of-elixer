@@ -14,16 +14,66 @@ export const usePlayer = () => {
       return;
     }
 
-    // Immediately set mock player data (no loading state)
-    setPlayer({
-      player: address,
-      gold: 100,
-      reputation: 0,
-      guild_rank: 1,
-    });
-
-    console.log("Player loaded with mock data for:", address);
+    // Load player from localStorage if exists
+    const savedPlayer = localStorage.getItem(`player_${address}`);
+    if (savedPlayer) {
+      setPlayer(JSON.parse(savedPlayer));
+    } else {
+      // New player
+      const newPlayer = {
+        player: address,
+        gold: 100,
+        reputation: 0,
+        guild_rank: 1,
+      };
+      setPlayer(newPlayer);
+      localStorage.setItem(`player_${address}`, JSON.stringify(newPlayer));
+    }
   }, [address, isConnected]);
+
+  // Save player data whenever it changes
+  useEffect(() => {
+    if (player && address) {
+      localStorage.setItem(`player_${address}`, JSON.stringify(player));
+    }
+  }, [player, address]);
+
+  const updateGold = (amount: number) => {
+    setPlayer(prev => {
+      if (!prev) return prev;
+      return { ...prev, gold: prev.gold + amount };
+    });
+  };
+
+  const updateReputation = (amount: number) => {
+    setPlayer(prev => {
+      if (!prev) return prev;
+      const newRep = prev.reputation + amount;
+      
+      // Check for rank up
+      let newRank = prev.guild_rank;
+      if (newRep >= 1000 && prev.guild_rank < 5) newRank = 5;
+      else if (newRep >= 500 && prev.guild_rank < 4) newRank = 4;
+      else if (newRep >= 250 && prev.guild_rank < 3) newRank = 3;
+      else if (newRep >= 100 && prev.guild_rank < 2) newRank = 2;
+      
+      return { 
+        ...prev, 
+        reputation: newRep,
+        guild_rank: newRank
+      };
+    });
+  };
+
+  const spendGold = (amount: number): boolean => {
+    if (!player || player.gold < amount) return false;
+    
+    setPlayer(prev => {
+      if (!prev) return prev;
+      return { ...prev, gold: prev.gold - amount };
+    });
+    return true;
+  };
 
   const initializePlayer = async () => {
     if (!systemCalls || !address) {
@@ -36,7 +86,6 @@ export const usePlayer = () => {
       const tx = await systemCalls.register_player();
       console.log("Player registered! Transaction:", tx.transaction_hash);
       
-      // Refresh player data after registration
       setTimeout(() => {
         window.location.reload();
       }, 2000);
@@ -48,7 +97,10 @@ export const usePlayer = () => {
 
   return {
     player,
-    loading: false, // Never show loading
+    loading: false,
     initializePlayer,
+    updateGold,
+    updateReputation,
+    spendGold,
   };
 };

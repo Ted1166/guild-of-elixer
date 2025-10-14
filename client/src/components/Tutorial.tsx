@@ -27,37 +27,43 @@ const TUTORIAL_STEPS = [
   },
   {
     title: "Step 2: Brew Potions 🧪",
-    content: "Go to the Brewing Lab and select a recipe. If you have the required ingredients, click 'Brew Potion' and watch the magic happen!",
+    content: "Go to the Brewing Lab and select a recipe. If you have the required ingredients, click 'Brew Potion' and watch the magic happen! Your ingredients will be consumed.",
     icon: Beaker,
     image: "⚗️",
   },
   {
     title: "Step 3: Complete Orders 📜",
-    content: "NPCs appear on the Order Board with requests. They offer gold and reputation as rewards. Complete orders before time runs out!",
+    content: "NPCs appear on the Order Board with requests. They offer gold and reputation as rewards. Complete orders before time runs out! The timer shows urgency.",
     icon: ScrollText,
     image: "👴",
   },
   {
     title: "Reputation & Ranks 📈",
-    content: "Earn reputation by fulfilling orders. Higher reputation unlocks new ranks, better recipes, and access to rarer ingredients!",
+    content: "Earn reputation by fulfilling orders. Higher reputation unlocks new ranks (Novice → Apprentice → Adept → Expert → Master), better recipes, and prestige!",
     icon: TrendingUp,
     image: "⭐",
   },
   {
+    title: "Discover New Recipes 🔮",
+    content: "Visit the Discovery Lab to unlock mysterious recipes! Spend gold to discover new Tier 2 and Tier 3 potions. Each discovery also grants bonus reputation!",
+    icon: Sparkles,
+    image: "🔓",
+  },
+  {
     title: "NPCs (Customers) 👥",
-    content: "Three types of NPCs visit your shop:\n\n👴 Common (Village folk) - Easy orders, low rewards\n⚔️ Noble (Knights) - Medium difficulty\n🧙‍♂️ Royal (Wizards) - Rare potions, big rewards!",
+    content: "Three types of NPCs visit your shop:\n\n👴 Common (Village folk) - Easy orders, 50 gold\n⚔️ Noble (Knights) - Medium difficulty, 150 gold\n🧙‍♂️ Royal (Wizards) - Rare potions, 500 gold!",
     icon: ScrollText,
     image: "🎭",
   },
   {
     title: "Time Management ⏰",
-    content: "Orders have timers! Green = plenty of time, Orange = hurry up, Red = critical! Plan your brewing carefully!",
+    content: "Orders have timers! Green = plenty of time, Orange = hurry up, Red = critical! Plan your brewing carefully. Buy ingredients, brew potions, fulfill orders!",
     icon: ScrollText,
     image: "⏰",
   },
   {
     title: "Ready to Begin! 🚀",
-    content: "You start with 100 gold. Buy some ingredients, brew your first potion, and serve your first customer. Good luck, Alchemist!",
+    content: "You start with 100 gold. Buy some ingredients from the Market, brew your first potion in the Brewing Lab, and serve your first customer. Good luck, Alchemist!",
     icon: Sparkles,
     image: "🎉",
   },
@@ -82,13 +88,20 @@ export const Tutorial = ({ onClose }: TutorialProps) => {
     }
   };
 
+  const handleBackgroundClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    // Only close if clicking the backdrop, not the modal content
+    if (e.target === e.currentTarget) {
+      onClose();
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       className="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4"
-      onClick={onClose}
+      onClick={handleBackgroundClick}
     >
       <motion.div
         initial={{ scale: 0.9, y: 20 }}
@@ -117,13 +130,15 @@ export const Tutorial = ({ onClose }: TutorialProps) => {
           ))}
         </div>
 
-        {/* Close button */}
-        <button
+        {/* Close button - FIXED */}
+        <motion.button
+          whileHover={{ scale: 1.1 }}
+          whileTap={{ scale: 0.9 }}
           onClick={onClose}
           className="absolute top-4 right-4 z-10 p-2 hover:bg-white/10 rounded-lg transition-colors"
         >
           <X className="w-6 h-6 text-white" />
-        </button>
+        </motion.button>
 
         {/* Content */}
         <div className="relative z-10 p-8">

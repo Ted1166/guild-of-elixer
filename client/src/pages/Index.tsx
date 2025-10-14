@@ -3,9 +3,10 @@ import { PlayerInfo } from "../components/PlayerInfo";
 import { IngredientShop } from "../components/IngredientShop";
 import { BrewingLab } from "../components/BrewingLab";
 import { OrderBoard } from "../components/OrderBoard";
+import { RecipeDiscovery } from "../components/RecipeDiscovery";
 import { Tutorial } from "../components/Tutorial";
 import { useDojoContext } from "../contexts/DojoContext";
-import { Beaker, ShoppingCart, ScrollText, HelpCircle } from "lucide-react";
+import { Beaker, ShoppingCart, ScrollText, HelpCircle, Sparkles } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -68,15 +69,17 @@ const GameContent = () => {
         <PlayerInfo />
 
         <div className="w-full">
-          {/* Tab Navigation */}
-          <div className="grid w-full grid-cols-3 gap-2 p-1 bg-black/40 backdrop-blur rounded-lg border border-purple-500/20 mb-6">
+          {/* Tab Navigation - ADD DISCOVERY TAB */}
+          <div className="grid w-full grid-cols-4 gap-2 p-1 bg-black/40 backdrop-blur rounded-lg border border-purple-500/20 mb-6">
             {[
               { id: "brewing", icon: Beaker, label: "Brewing Lab" },
               { id: "shop", icon: ShoppingCart, label: "Market" },
               { id: "orders", icon: ScrollText, label: "Orders" },
+              { id: "discovery", icon: Sparkles, label: "Discovery" },
             ].map((tab) => (
               <motion.button
                 key={tab.id}
+                data-tab={tab.id}  // ADD THIS FOR TAB SWITCHING
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setActiveTab(tab.id)}
@@ -92,7 +95,7 @@ const GameContent = () => {
             ))}
           </div>
 
-          {/* Tab Content */}
+          {/* Tab Content - UPDATE THIS SECTION */}
           <AnimatePresence mode="wait">
             <motion.div
               key={activeTab}
@@ -101,9 +104,12 @@ const GameContent = () => {
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.3 }}
             >
-              {activeTab === "brewing" && <BrewingLab />}
+              {activeTab === "brewing" && (
+                <BrewingLab onSwitchToMarket={() => setActiveTab("shop")} />
+              )}
               {activeTab === "shop" && <IngredientShop />}
               {activeTab === "orders" && <OrderBoard />}
+              {activeTab === "discovery" && <RecipeDiscovery />}
             </motion.div>
           </AnimatePresence>
         </div>

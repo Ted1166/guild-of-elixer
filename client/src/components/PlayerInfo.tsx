@@ -1,4 +1,4 @@
-import { usePlayer } from "../hooks/usePlayer";
+import { usePlayerContext } from "../contexts/PlayerContext";
 import { Crown, Coins, TrendingUp, Sparkles, Zap } from "lucide-react";
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
@@ -12,7 +12,7 @@ const RANKS = [
 ];
 
 export const PlayerInfo = () => {
-  const { player, loading } = usePlayer();
+  const { player, loading } = usePlayerContext();
   const [prevRep, setPrevRep] = useState(0);
 
   useEffect(() => {
@@ -149,6 +149,9 @@ export const PlayerInfo = () => {
           <div className="flex gap-3">
             {/* Gold */}
             <motion.div
+              key={player.gold} // Re-animate on change
+              initial={{ scale: 1.2 }}
+              animate={{ scale: 1 }}
               whileHover={{ scale: 1.05, y: -2 }}
               className="px-4 py-2 bg-yellow-500/10 rounded-lg border border-yellow-500/30 flex items-center gap-2"
             >
@@ -166,6 +169,9 @@ export const PlayerInfo = () => {
 
             {/* Reputation */}
             <motion.div
+              key={player.reputation} // Re-animate on change
+              initial={{ scale: 1.2 }}
+              animate={{ scale: 1 }}
               whileHover={{ scale: 1.05, y: -2 }}
               className="px-4 py-2 bg-blue-500/10 rounded-lg border border-blue-500/30 flex items-center gap-2"
             >

@@ -1,47 +1,76 @@
 import { useState, useEffect } from "react";
 import { useDojoContext } from "../contexts/DojoContext";
 import { useDojoSetup } from "../contexts/DojoProvider";
+import { usePlayerContext } from "../contexts/PlayerContext";
 import { useTransactionToast } from "./useTransactionToast";
-import type { Ingredient, Potion, Recipe } from "../../dojoConfig";
+import type { IngredientWithQuantity, RecipeWithDetails, Potion } from "../../dojoConfig";
 
 export const useBrewing = () => {
-  const { isConnected, address } = useDojoContext();
-  const { systemCalls, loading: dojoLoading } = useDojoSetup();
+  const { isConnected } = useDojoContext();
+  const { systemCalls } = useDojoSetup();
   const { showTransactionToast } = useTransactionToast();
-  const [ingredients, setIngredients] = useState<Ingredient[]>([]);
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
+  const { spendGold } = usePlayerContext();
+  
+  const [ingredients, setIngredients] = useState<IngredientWithQuantity[]>([]);
+  const [recipes, setRecipes] = useState<RecipeWithDetails[]>([]);
   const [brewing, setBrewing] = useState(false);
 
   useEffect(() => {
     if (!isConnected) return;
 
-    // Mock data
-    setIngredients([
-      { id: 1, name: "Moonflower", rarity: 1, quantity: 5 },
-      { id: 2, name: "Dragon Scale", rarity: 3, quantity: 2 },
-      { id: 3, name: "Crystal Dew", rarity: 2, quantity: 3 },
-    ]);
+    // Load from localStorage
+    const savedIngredients = localStorage.getItem('ingredients');
+    if (savedIngredients) {
+      setIngredients(JSON.parse(savedIngredients));
+    } else {
+      const defaultIngredients: IngredientWithQuantity[] = [
+        { id: 1, name: "Moonflower", rarity: 1, quantity: 5, base_price: 25 },
+        { id: 2, name: "Dragon Scale", rarity: 3, quantity: 2, base_price: 75 },
+        { id: 3, name: "Crystal Dew", rarity: 2, quantity: 3, base_price: 50 },
+      ];
+      setIngredients(defaultIngredients);
+      localStorage.setItem('ingredients', JSON.stringify(defaultIngredients));
+    }
 
-    setRecipes([
-      { id: 1, name: "Healing Potion", ingredient_ids: [1, 3], discovered: true, tier: 1 },
-      { id: 2, name: "Strength Elixir", ingredient_ids: [2, 1], discovered: true, tier: 2 },
-      { id: 3, name: "Dragon's Breath", ingredient_ids: [2, 3], discovered: false, tier: 3 },
-    ]);
+    // Load recipes
+    const savedRecipes = localStorage.getItem('recipes');
+    if (savedRecipes) {
+      setRecipes(JSON.parse(savedRecipes));
+    } else {
+      const defaultRecipes: RecipeWithDetails[] = [
+        { id: 1, name: "Healing Potion", ingredient_ids: [1, 3], discovered: true, tier: 1 },
+        { id: 2, name: "Strength Elixir", ingredient_ids: [2, 1], discovered: true, tier: 2 },
+        { id: 3, name: "Dragon's Breath", ingredient_ids: [2, 3], discovered: false, tier: 3 },
+      ];
+      setRecipes(defaultRecipes);
+      localStorage.setItem('recipes', JSON.stringify(defaultRecipes));
+    }
   }, [isConnected]);
+
+  // Save ingredients whenever they change
+  useEffect(() => {
+    if (ingredients.length > 0) {
+      localStorage.setItem('ingredients', JSON.stringify(ingredients));
+    }
+  }, [ingredients]);
+
+  // Save recipes whenever they change
+  useEffect(() => {
+    if (recipes.length > 0) {
+      localStorage.setItem('recipes', JSON.stringify(recipes));
+    }
+  }, [recipes]);
 
   const brewPotion = async (recipeId: number): Promise<Potion | null> => {
     console.log("🧪 brewPotion called for recipe:", recipeId);
     
     try {
       setBrewing(true);
-      console.log("✅ Brewing state set to TRUE");
       
-      // Simulate brewing time (3 seconds)
+      // Simulate brewing time
       await new Promise(resolve => setTimeout(resolve, 3000));
       
-      // If systemCalls available, execute on-chain transaction
       if (systemCalls) {
-        console.log("🔗 Executing on-chain brew...");
         try {
           const tx = await systemCalls.brew_potion(recipeId);
           showTransactionToast(tx.transaction_hash, "Brew Potion", "pending");
@@ -56,7 +85,7 @@ export const useBrewing = () => {
       
       const recipe = recipes.find(r => r.id === recipeId);
       
-      // Update local state
+      // Consume ingredients
       setIngredients(prev =>
         prev.map(ing => {
           if (recipe?.ingredient_ids.includes(ing.id)) {
@@ -69,9 +98,11 @@ export const useBrewing = () => {
       const potion: Potion = {
         id: Date.now(),
         name: recipe?.name || "Unknown Potion",
-        ingredients: recipe?.ingredient_ids || [],
+        recipe_id: recipeId,
         tier: recipe?.tier || 1,
-        value: 50,
+        value: (recipe?.tier || 1) * 50,
+        brewed_by: "",
+        brewed_at: Date.now(),
       };
 
       console.log("✅ Potion brewed successfully:", potion);
@@ -83,49 +114,54 @@ export const useBrewing = () => {
       }
       return null;
     } finally {
-      console.log("🔄 Setting brewing to FALSE");
       setBrewing(false);
     }
   };
 
   const buyIngredient = async (ingredientId: number, quantity: number) => {
-    if (!systemCalls) {
-      console.log("⚠️ No system calls available for buying");
-      
-      // Still update local state for testing
-      setIngredients(prev =>
-        prev.map(ing =>
-          ing.id === ingredientId
-            ? { ...ing, quantity: ing.quantity + quantity }
-            : ing
-        )
-      );
+    const ingredient = ingredients.find(i => i.id === ingredientId);
+    if (!ingredient) return;
+
+    const price = (ingredient.base_price || ingredient.rarity * 25) * quantity;
+    
+    // Check if player has enough gold
+    const success = spendGold(price);
+    if (!success) {
+      showTransactionToast("", "Insufficient Gold", "error");
       return;
     }
 
-    try {
-      console.log(`🛒 Buying ingredient ${ingredientId} on-chain...`);
-      const tx = await systemCalls.buy_ingredient(ingredientId, quantity);
-      
-      showTransactionToast(tx.transaction_hash, "Buy Ingredient", "pending");
-      
-      setTimeout(() => {
-        showTransactionToast(tx.transaction_hash, "Buy Ingredient", "success");
-      }, 3000);
-      
-      // Update local state
-      setIngredients(prev =>
-        prev.map(ing =>
-          ing.id === ingredientId
-            ? { ...ing, quantity: ing.quantity + quantity }
-            : ing
-        )
-      );
-    } catch (error) {
-      console.error("Failed to buy ingredient:", error);
-      showTransactionToast("", "Buy Ingredient", "error");
-      throw error;
+    if (systemCalls) {
+      try {
+        const tx = await systemCalls.buy_ingredient(ingredientId, quantity);
+        showTransactionToast(tx.transaction_hash, "Buy Ingredient", "pending");
+        
+        setTimeout(() => {
+          showTransactionToast(tx.transaction_hash, "Buy Ingredient", "success");
+        }, 3000);
+      } catch (error) {
+        console.log("⚠️ On-chain buy failed:", error);
+      }
     }
+    
+    // Update local state
+    setIngredients(prev =>
+      prev.map(ing =>
+        ing.id === ingredientId
+          ? { ...ing, quantity: ing.quantity + quantity }
+          : ing
+      )
+    );
+  };
+
+  const discoverRecipe = (recipeId: number) => {
+    setRecipes(prev =>
+      prev.map(recipe =>
+        recipe.id === recipeId
+          ? { ...recipe, discovered: true }
+          : recipe
+      )
+    );
   };
 
   return {
@@ -134,5 +170,6 @@ export const useBrewing = () => {
     brewing,
     brewPotion,
     buyIngredient,
+    discoverRecipe,
   };
 };
