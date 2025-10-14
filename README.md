@@ -6,6 +6,12 @@
 [![Built with Dojo](https://img.shields.io/badge/Built%20with-Dojo-orange)](https://www.dojoengine.org/)
 [![Cartridge Integration](https://img.shields.io/badge/Wallet-Cartridge-green)](https://cartridge.gg/)
 
+### [![Play Now](https://img.shields.io/badge/🎮_PLAY_NOW-Live_Demo-success?style=for-the-badge)](https://guild-of-elixer-zbc6.vercel.app)
+
+*✨ Experience the magic of on-chain alchemy! ✨*
+
+</div>
+
 ---
 
 ## 🎯 **Game Overview**
