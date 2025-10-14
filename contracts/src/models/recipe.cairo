@@ -15,8 +15,9 @@ pub struct Recipe {
     pub discovery_method: DiscoveryMethod,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum RecipeType {
+    #[default]
     Healing,
     Strength,
     Speed,
@@ -28,8 +29,9 @@ pub enum RecipeType {
     Legendary,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum Difficulty {
+    #[default]
     Novice,        
     Apprentice,    
     Journeyman,    
@@ -37,8 +39,9 @@ pub enum Difficulty {
     Master,        
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum DiscoveryMethod {
+    #[default]
     StartingKnowledge,  
     Purchased,          
     Experimented,       
@@ -254,8 +257,9 @@ pub struct ExperimentAttempt {
     pub result: ExperimentResult,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum ExperimentResult {
+    #[default]
     Success,       
     Failure,       
     Explosion,     

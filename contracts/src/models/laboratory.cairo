@@ -159,8 +159,9 @@ pub struct BrewingProcess {
     pub status: BrewingStatus,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum BrewingStatus {
+    #[default]
     InProgress,
     Completed,
     Failed,
@@ -237,8 +238,9 @@ pub struct LabEquipment {
     pub required_lab_level: u8,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum EquipmentType {
+    #[default]
     Cauldron,
     Distiller,
     Grinder,

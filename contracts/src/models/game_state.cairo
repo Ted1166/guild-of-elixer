@@ -1,3 +1,5 @@
+use starknet::ContractAddress;
+
 #[derive(Copy, Drop, Serde, Debug)]
 #[dojo::model]
 pub struct GameState {
@@ -11,8 +13,9 @@ pub struct GameState {
     pub last_update: u64,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum Season {
+    #[default]
     Spring,
     Summer,
     Autumn,

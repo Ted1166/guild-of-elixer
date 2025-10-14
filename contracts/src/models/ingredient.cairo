@@ -19,8 +19,9 @@ pub struct Ingredient {
 }
 
 /// Categories of ingredients
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum IngredientType {
+    #[default]
     Herb,          // Plants, flowers, roots
     Mineral,       // Crystals, metals, ores
     MonsterPart,   // Dragon scales, phoenix feathers
@@ -29,8 +30,9 @@ pub enum IngredientType {
 }
 
 /// Ingredient rarity affects availability and power
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum Rarity {
+    #[default]
     Common,        // Always available
     Uncommon,      // Frequently available
     Rare,          // Sometimes available
@@ -39,8 +41,9 @@ pub enum Rarity {
 }
 
 /// Seasonal availability pattern
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum SeasonalAvailability {
+    #[default]
     AlwaysAvailable,
     SpringOnly,
     SummerOnly,

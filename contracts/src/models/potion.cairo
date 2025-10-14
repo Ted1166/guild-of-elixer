@@ -19,8 +19,9 @@ pub struct Potion {
     pub is_consumed: bool,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum PotionType {
+    #[default]
     Healing,
     Strength,
     Speed,
@@ -47,8 +48,9 @@ pub struct PotionEffects {
     pub side_effects: SideEffect,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum SideEffect {
+    #[default]
     None,
     MinorNausea,       
     Drowsiness,        
@@ -179,8 +181,9 @@ pub impl PotionImpl of PotionTrait {
     }
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum QualityGrade {
+    #[default]
     Flawed,        
     Poor,          
     Standard,      

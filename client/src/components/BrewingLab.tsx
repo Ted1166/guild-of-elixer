@@ -21,9 +21,11 @@ export const BrewingLab = () => {
       setTimeout(() => {
         setShowSuccess(false);
         setBrewingRecipeId(null);
+        setSelectedRecipe(null);
       }, 3000);
     } else {
       setBrewingRecipeId(null);
+      setSelectedRecipe(null);
     }
   };
 
@@ -51,6 +53,9 @@ export const BrewingLab = () => {
       default: return "shadow-gray-500/50";
     }
   };
+
+  // Show brewing animation whenever brewingRecipeId is set
+  const isCurrentlyBrewing = brewingRecipeId !== null;
 
   return (
     <div className="p-6 bg-black/40 backdrop-blur rounded-lg border border-purple-500/20 relative overflow-hidden">
@@ -80,9 +85,9 @@ export const BrewingLab = () => {
           Brewing Laboratory
         </h2>
 
-        {/* Brewing Animation Area */}
+        {/* Brewing Animation Area - Show when brewing */}
         <AnimatePresence>
-          {brewingRecipeId !== null && (
+          {isCurrentlyBrewing && (
             <motion.div
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -235,6 +240,7 @@ export const BrewingLab = () => {
           {recipes.map((recipe, index) => {
             const canBrew = hasIngredients(recipe.ingredient_ids);
             const isLocked = !recipe.discovered;
+            const isThisRecipeBrewing = brewingRecipeId === recipe.id;
 
             return (
               <motion.div
@@ -314,17 +320,17 @@ export const BrewingLab = () => {
 
                       {/* Brew Button */}
                       <motion.button
-                        whileHover={canBrew && !brewing ? { scale: 1.05 } : {}}
-                        whileTap={canBrew && !brewing ? { scale: 0.95 } : {}}
+                        whileHover={canBrew && !brewing && !isCurrentlyBrewing ? { scale: 1.05 } : {}}
+                        whileTap={canBrew && !brewing && !isCurrentlyBrewing ? { scale: 0.95 } : {}}
                         onClick={() => handleBrew(recipe.id)}
-                        disabled={brewing || !canBrew || brewingRecipeId !== null}
+                        disabled={brewing || !canBrew || isCurrentlyBrewing}
                         className={`w-full px-4 py-3 rounded-lg font-bold transition-all flex items-center justify-center gap-2 ${
-                          canBrew && !brewing && brewingRecipeId === null
+                          canBrew && !brewing && !isCurrentlyBrewing
                             ? "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white shadow-lg shadow-purple-500/50"
                             : "bg-gray-700 text-gray-400 cursor-not-allowed"
                         }`}
                       >
-                        {brewingRecipeId === recipe.id ? (
+                        {isThisRecipeBrewing ? (
                           <>
                             <Loader2 className="h-5 w-5 animate-spin" />
                             Brewing...

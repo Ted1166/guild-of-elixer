@@ -85,8 +85,9 @@ pub struct GuildMembership {
     pub member_rank: MemberRank,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum MemberRank {
+    #[default]
     Initiate,
     Member,
     Veteran,

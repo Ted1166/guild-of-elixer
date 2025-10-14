@@ -14,14 +14,14 @@ export async function setupDojo(): Promise<DojoSetup> {
     nodeUrl: import.meta.env.VITE_PUBLIC_NODE_URL || "http://localhost:5050",
   });
 
-  // Create master account with correct AccountOptions structure
+  // Create master account
   const masterAccount = new Account({
     provider: provider,
     address: import.meta.env.VITE_PUBLIC_MASTER_ADDRESS || "",
     signer: new Signer(import.meta.env.VITE_PUBLIC_MASTER_PRIVATE_KEY || ""),
   });
 
-  // Setup burner manager for wallet-less gameplay
+  // Setup burner manager
   const burnerManager = new BurnerManager({
     masterAccount,
     accountClassHash: import.meta.env.VITE_PUBLIC_ACCOUNT_CLASS_HASH || "",
@@ -42,7 +42,7 @@ export async function setupDojo(): Promise<DojoSetup> {
   };
 }
 
-// Export world address and configuration
+// Export world address
 export const WORLD_ADDRESS = import.meta.env.VITE_PUBLIC_WORLD_ADDRESS || "";
 
 export const NETWORK_CONFIG = {

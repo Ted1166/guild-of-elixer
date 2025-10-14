@@ -20,9 +20,9 @@ pub struct CustomerOrder {
     pub priority: OrderPriority,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum CustomerType {
-    // Tier 1: Common Folk (0+ reputation)
+    #[default]
     Villager,
     Farmer,
     Merchant,
@@ -44,8 +44,9 @@ pub enum CustomerType {
     GuildMaster,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum OrderPriority {
+    #[default]
     Low,           // 72+ hours
     Normal,        // 48 hours
     High,          // 24 hours

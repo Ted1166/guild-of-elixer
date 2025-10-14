@@ -2,8 +2,8 @@
   "world": {
     "class_hash": "0x685ed02eefa98fe7e208aa295042e9bbad8029b0d3d6f0ba2b32546efe0a1f9",
     "address": "0x58565b92f55fb07b53940b4b7eea3df2ac2878210e5c7a4c68201e8c511a546",
-    "seed": "dojo_starter",
-    "name": "Dojo starter",
+    "seed": "guild_of_elixer",
+    "name": "Guild Of Elixer",
     "entrypoints": [
       "uuid",
       "set_metadata",

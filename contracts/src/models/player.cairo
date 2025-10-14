@@ -18,8 +18,9 @@ pub struct Player {
     pub last_active: u64,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum GuildRank {
+    #[default]
     Novice,        
     Apprentice,    
     Journeyman,    
@@ -28,8 +29,9 @@ pub enum GuildRank {
     GrandMaster,   
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum Specialization {
+    #[default]
     Herbalist,      
     Mineralogist,   
     BattleAlchemist, 

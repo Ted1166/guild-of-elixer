@@ -17,8 +17,9 @@ pub struct Apprentice {
     pub is_active: bool,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum ApprenticeType {
+    #[default]
     Gatherer,      
     Researcher,    
     Trader,        
@@ -170,8 +171,9 @@ pub struct ApprenticeTask {
     pub is_complete: bool,
 }
 
-#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug)]
+#[derive(Serde, Copy, Drop, Introspect, PartialEq, Debug, DojoStore, Default)]
 pub enum TaskType {
+    #[default]
     GatherIngredient,
     ResearchRecipe,
     SellPotion,
